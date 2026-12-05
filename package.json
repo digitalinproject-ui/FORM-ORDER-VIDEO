@@ -1,0 +1,7 @@
+{
+  "name": "digitalin-order-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Form Order Video Digitalin - siap deploy di Vercel"
+}

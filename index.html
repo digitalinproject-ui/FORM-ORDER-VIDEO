@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Form Order Video — Digitalin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button, [role="button"], .dur-btn, .tier-card, .seg-item {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Force Apple System SF Pro Font on all elements */
+    html, body, button, input, select, textarea, div, p, span, h1, h2, h3, h4, label {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: #F2F2F7;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      background-attachment: fixed;
+      color: #111827;
+      letter-spacing: -0.015em;
+      overflow-x: hidden;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Gradients matching Creative Pricelist */
+    .grad-green {
+      background: linear-gradient(135deg, #84cc16 0%, #10b981 100%);
+    }
+    .grad-pink {
+      background: linear-gradient(135deg, #ff2a6d 0%, #d81b60 100%);
+    }
+    .grad-orange {
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 50%, #e11d48 100%);
+    }
+
+    /* ========================================================
+       AUTHENTIC PHYSICAL OVERLAPPING CARDS (APPLE CARD DECK)
+       ======================================================== */
+    .stack-deck {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stack-card {
+      position: relative;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 24px;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.35s ease,
+                  box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                  margin 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    /* State 1: Active Card (Physically Overlapping from below) */
+    .stack-card.state-active {
+      display: block;
+      position: relative;
+      z-index: 30;
+      opacity: 1;
+      border-radius: 24px;
+      box-shadow: 0 -12px 32px -4px rgba(0, 0, 0, 0.14),
+                  0 12px 25px -4px rgba(0, 0, 0, 0.06);
+      animation: overlapCardSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      margin-top: 0px;
+    }
+
+    .stack-card.state-stacked + .stack-card.state-active {
+      margin-top: -12px;
+    }
+
+    @keyframes overlapCardSlideUp {
+      0% {
+        opacity: 0.2;
+        transform: translateY(110px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* State 2: Stacked Cards Above (Summary Tab overlapping downward) */
+    .stack-card.state-stacked {
+      display: block;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 20px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background-color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      transition: all 0.25s ease;
+      margin-bottom: 0px;
+    }
+
+    .stack-card.state-stacked + .stack-card.state-stacked {
+      margin-top: -10px;
+    }
+
+    .stack-card.state-stacked:hover {
+      border-color: #CBD5E1;
+      background-color: #F8FAFC;
+    }
+
+    /* State 3: Locked / Waiting Cards Below (Hidden until reached) */
+    .stack-card.state-locked {
+      display: none;
+      opacity: 0;
+    }
+
+    /* Tier Selection Active */
+    .tier-card.selected {
+      border-color: #0000fb !important;
+      background-color: #EFF6FF !important;
+      box-shadow: 0 0 0 2px #0000fb !important;
+    }
+    .tier-card.selected .check-dot {
+      border-color: #0000fb !important;
+      background-color: #0000fb !important;
+    }
+
+    .check-dot::after {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: white;
+    }
+
+    /* Duration Buttons Active */
+    .dur-btn {
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .dur-btn.active {
+      border-color: #0000fb !important;
+      background-color: #0000fb !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 251, 0.35) !important;
+      transform: scale(1.02);
+    }
+    .dur-btn.active * {
+      color: #ffffff !important;
+    }
+
+    /* Segmented Item Active */
+    .seg-item.active {
+      border-color: #0000fb !important;
+      background-color: #EFF6FF !important;
+      color: #0000fb !important;
+      box-shadow: 0 0 0 1.5px #0000fb !important;
+    }
+    .seg-item.active .ratio-box-icon {
+      border-color: #0000fb !important;
+      background-color: rgba(0, 0, 251, 0.15) !important;
+    }
+
+    /* Audio Select Cards Active */
+    .audio-card.active {
+      border-color: #0000fb !important;
+      background-color: #EFF6FF !important;
+      box-shadow: 0 0 0 2px #0000fb !important;
+    }
+
+    /* Prevent mobile zoom with 16px input while keeping placeholder distinct */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #0000fb !important;
+      box-shadow: 0 0 0 3px rgba(0, 0, 251, 0.2) !important;
+      outline: none;
+    }
+
+    ::placeholder,
+    input::placeholder,
+    textarea::placeholder {
+      font-size: 13.5px !important;
+      font-weight: 400 !important;
+      color: #94A3B8 !important;
+      line-height: 1.45 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 sm:py-8 px-3 sm:px-4 flex justify-center items-start">
+
+  <main class="w-full max-w-lg mx-auto space-y-3.5">
+    
+    <!-- STICKY LOCKED HEADER & PROGRESS -->
+    <div class="sticky top-0 z-40 bg-[#F2F2F7] pt-2 pb-2 space-y-2.5">
+      <!-- APPLE HEADER BAR -->
+      <header class="bg-[#0000fb] rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-white shadow-md flex items-center justify-between">
+        <div>
+          <a href="https://ibb.co.com/dJkRj44R" target="_blank" rel="noopener noreferrer" class="inline-block mb-1">
+            <img src="https://i.ibb.co.com/M5PmZkkm/Logo-White-2.png" alt="Digitalin Logo" class="h-6 sm:h-8 w-auto object-contain">
+          </a>
+          <h1 class="text-[18px] sm:text-[21px] font-extrabold text-white tracking-tight">Form Order Video</h1>
+          <p class="text-[12.5px] sm:text-[14px] text-white/90 font-medium mt-0.5">Iklan produk, promosi brand &amp; sinematik</p>
+        </div>
+        <div class="text-right shrink-0 ml-2">
+          <span class="text-[12px] sm:text-[13px] font-bold text-white bg-white/20 px-2.5 sm:px-3 py-1 rounded-full border border-white/30 inline-block shadow-xs">
+            Mulai 15rb
+          </span>
+          <span class="text-[11.5px] sm:text-[12px] text-white/90 font-semibold block mt-1">DP Hanya 30%</span>
+        </div>
+      </header>
+
+      <!-- MINIMALIST APPLE PAGINATION DOTS -->
+      <div class="flex items-center justify-center gap-1.5 py-0.5">
+        <div id="prog-1" class="w-4 h-1.5 rounded-full bg-slate-700 transition-all duration-300"></div>
+        <div id="prog-2" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300"></div>
+        <div id="prog-3" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300"></div>
+        <div id="prog-4" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300"></div>
+        <div id="prog-5" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300"></div>
+        <div id="prog-6" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         STICKY STACKING CARDS DECK (OVERLAPPING PHYSICAL CARDS)
+         ======================================================== -->
+    <div class="stack-deck" id="cardStackDeck">
+
+      <!-- ================= CARD 1: IDENTITAS PEMESAN ================= -->
+      <div id="card-1" class="stack-card state-active">
+        
+        <!-- Collapsed Header -->
+        <div id="collapsed-1" onclick="goToStep(1)" class="pt-3 pb-5 px-4 flex items-center justify-between cursor-pointer bg-white hover:bg-slate-50/80 transition-colors hidden">
+          <div class="flex items-center gap-2.5 min-w-0 pr-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+            <span class="text-[13px] font-bold text-slate-800 shrink-0">1. Identitas:</span>
+            <span id="summary-1" class="text-[13px] font-semibold text-slate-600 truncate">-</span>
+          </div>
+          <span class="text-[12px] font-bold text-[#0000fb] shrink-0 hover:underline">Ubah</span>
+        </div>
+
+        <!-- Full Expanded Content -->
+        <div id="content-1" class="p-5 space-y-4">
+          <div>
+            <label for="clientName" class="block text-[16px] font-bold text-slate-900 mb-1">
+              Nama Anda / Nama Brand <span class="text-rose-500">*</span>
+            </label>
+            <p class="text-[12.5px] text-slate-500 mb-2 font-normal">
+              Contoh: Budi Santoso atau Kopi Senja
+            </p>
+            <input type="text" id="clientName" placeholder="Ketik nama atau brand Anda..." 
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-[15px] sm:text-[16px] text-slate-900 transition-all font-normal focus:outline-none focus:border-[#0000fb] focus:ring-1 focus:ring-[#0000fb]"
+              oninput="hideFieldError('clientNameError')"
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur(); goToStep(2);}">
+            <p id="clientNameError" class="text-rose-600 text-[13px] font-semibold mt-1.5 hidden flex items-center gap-1">
+              ⚠️ Mohon isi nama atau brand Anda untuk melanjutkan.
+            </p>
+          </div>
+
+          <button type="button" id="btnStep1Next" onclick="goToStep(2)" 
+            class="w-full h-[52px] bg-[#0000fb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm text-[16px] cursor-pointer select-none">
+            <span style="pointer-events: none;">Lanjut: Pilih Paket &amp; Durasi</span>
+            <svg style="pointer-events: none;" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ================= CARD 2: PAKET & DURASI ================= -->
+      <div id="card-2" class="stack-card state-locked">
+        
+        <!-- Collapsed Header -->
+        <div id="collapsed-2" onclick="goToStep(2)" class="pt-3 pb-5 px-4 flex items-center justify-between cursor-pointer bg-white hover:bg-slate-50/80 transition-colors hidden">
+          <div class="flex items-center gap-2.5 min-w-0 pr-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+            <span class="text-[13px] font-bold text-slate-800 shrink-0">2. Paket:</span>
+            <span id="summary-2" class="text-[13px] font-semibold text-slate-600 truncate">Business / UMKM • 20 dtk</span>
+          </div>
+          <span class="text-[12px] font-bold text-[#0000fb] shrink-0 hover:underline">Ubah</span>
+        </div>
+
+        <!-- Full Expanded Content -->
+        <div id="content-2" class="p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between pb-1">
+            <h2 class="text-[16px] font-bold text-slate-900">2. Pilih Paket Layanan</h2>
+            <span id="rateInfo" class="hidden"></span>
+          </div>
+
+          <!-- Pilihan Paket -->
+          <div class="space-y-2.5">
+            <!-- Paket 1: Personal -->
+            <div id="tierCard-1" onclick="selectTier(15000, 'Personal / Creator', this)" 
+              class="tier-card rounded-2xl p-3.5 sm:p-4 transition-all cursor-pointer border border-slate-200 bg-white hover:border-slate-300">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                  <div class="grad-green w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs mt-0.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[15px] sm:text-[16px] font-bold text-slate-900 tracking-tight">Personal / Creator</span>
+                      <span class="text-[10px] sm:text-[10.5px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md shrink-0">Basic</span>
+                    </div>
+                    <p class="text-[12px] text-slate-500 font-normal mt-0.5 leading-snug">Visual AI Generative • Max 1x Revisi</p>
+                  </div>
+                </div>
+                <div class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center transition-colors shrink-0 mt-1"></div>
+              </div>
+              <div class="flex items-center justify-between text-[13px] mt-2.5 pt-2 border-t border-slate-100">
+                <span class="text-slate-400 font-medium text-[12px]">Tarif Dasar:</span>
+                <span class="font-extrabold text-slate-900 text-[15px]">Rp 15.000 <span class="text-[12px] font-normal text-slate-400">/ 10 dtk</span></span>
+              </div>
+            </div>
+
+            <!-- Paket 2: Business (DEFAULT) -->
+            <div id="tierCard-2" onclick="selectTier(25000, 'Business / UMKM', this)" 
+              class="tier-card selected rounded-2xl p-3.5 sm:p-4 transition-all cursor-pointer border border-slate-200 bg-white hover:border-slate-300">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                  <div class="grad-pink w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs mt-0.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[15px] sm:text-[16px] font-bold text-slate-900 tracking-tight">Business / UMKM</span>
+                      <span class="text-[10px] sm:text-[10.5px] font-bold bg-pink-100 text-pink-700 px-2 py-0.5 rounded-md shrink-0">Populer</span>
+                    </div>
+                    <p class="text-[12px] text-slate-500 font-normal mt-0.5 leading-snug">Sinkron Audio-Visual • Max 3x Revisi</p>
+                  </div>
+                </div>
+                <div class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center transition-colors shrink-0 mt-1"></div>
+              </div>
+              <div class="flex items-center justify-between text-[13px] mt-2.5 pt-2 border-t border-slate-100">
+                <span class="text-slate-400 font-medium text-[12px]">Tarif Dasar:</span>
+                <span class="font-extrabold text-[#0000fb] text-[15px]">Rp 25.000 <span class="text-[12px] font-normal text-slate-400">/ 10 dtk</span></span>
+              </div>
+            </div>
+
+            <!-- Paket 3: Corporate -->
+            <div id="tierCard-3" onclick="selectTier(55000, 'Corporate / Custom', this)" 
+              class="tier-card rounded-2xl p-3.5 sm:p-4 transition-all cursor-pointer border border-slate-200 bg-white hover:border-slate-300">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                  <div class="grad-orange w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs mt-0.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[15px] sm:text-[16px] font-bold text-slate-900 tracking-tight">Corporate / Custom</span>
+                      <span class="text-[10px] sm:text-[10.5px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md shrink-0">Advanced</span>
+                    </div>
+                    <p class="text-[12px] text-slate-500 font-normal mt-0.5 leading-snug">Prioritas 4K &amp; Kustom • Revisi Bebas</p>
+                  </div>
+                </div>
+                <div class="check-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center transition-colors shrink-0 mt-1"></div>
+              </div>
+              <div class="flex items-center justify-between text-[13px] mt-2.5 pt-2 border-t border-slate-100">
+                <span class="text-slate-400 font-medium text-[12px]">Tarif Dasar:</span>
+                <span class="font-extrabold text-amber-600 text-[15px]">Rp 55.000 <span class="text-[12px] font-normal text-slate-400">/ 10 dtk</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pilihan Durasi -->
+          <div class="pt-3 border-t border-slate-100 space-y-3">
+            <label class="block text-[15px] font-bold text-slate-900">Pilih Durasi Video:</label>
+
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="durationGrid">
+              <div onclick="selectDuration(1)" data-mult="1" class="dur-btn rounded-xl border border-slate-200 py-3 px-1 text-center bg-white">
+                <div class="text-[16px] font-bold leading-tight">10 dtk</div>
+                <div class="dur-price text-[13px] font-semibold text-slate-500 mt-0.5">25rb</div>
+              </div>
+              <div onclick="selectDuration(2)" data-mult="2" class="dur-btn active rounded-xl border border-slate-200 py-3 px-1 text-center bg-white">
+                <div class="text-[16px] font-bold leading-tight">20 dtk</div>
+                <div class="dur-price text-[13px] font-semibold text-slate-500 mt-0.5">50rb</div>
+              </div>
+              <div onclick="selectDuration(3)" data-mult="3" class="dur-btn rounded-xl border border-slate-200 py-3 px-1 text-center bg-white">
+                <div class="text-[16px] font-bold leading-tight">30 dtk</div>
+                <div class="dur-price text-[13px] font-semibold text-slate-500 mt-0.5">75rb</div>
+              </div>
+              <div onclick="selectDuration(4)" data-mult="4" class="dur-btn rounded-xl border border-slate-200 py-3 px-1 text-center bg-white">
+                <div class="text-[16px] font-bold leading-tight">40 dtk</div>
+                <div class="dur-price text-[13px] font-semibold text-slate-500 mt-0.5">100rb</div>
+              </div>
+              <div onclick="selectDuration(5)" data-mult="5" class="dur-btn rounded-xl border border-slate-200 py-3 px-1 text-center bg-white">
+                <div class="text-[16px] font-bold leading-tight">50 dtk</div>
+                <div class="dur-price text-[13px] font-semibold text-slate-500 mt-0.5">125rb</div>
+              </div>
+              <div onclick="selectDuration(6)" data-mult="6" class="dur-btn rounded-xl border border-slate-200 py-3 px-1 text-center bg-white">
+                <div class="text-[16px] font-bold leading-tight">60 dtk</div>
+                <div class="dur-price text-[13px] font-semibold text-slate-500 mt-0.5">150rb</div>
+              </div>
+            </div>
+
+            <!-- Stepper Manual -->
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[14px] text-slate-700 font-semibold">Atur Durasi Manual (&gt; 60 dtk):</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepMultiplier(-1)" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-900 font-bold text-[18px] flex items-center justify-center transition-all">−</button>
+                <span id="customDurationDisplay" class="text-[16px] font-extrabold w-20 text-center text-slate-900 bg-slate-50 py-1.5 rounded-lg border border-slate-200">20 dtk</span>
+                <button type="button" onclick="stepMultiplier(1)" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-900 font-bold text-[18px] flex items-center justify-center transition-all">+</button>
+              </div>
+            </div>
+
+            <!-- LIVE TOTAL BOX -->
+            <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 flex items-center justify-between mt-2.5">
+              <div>
+                <span class="text-[12px] font-bold text-[#0000fb] uppercase tracking-wide block">Estimasi Biaya Paket:</span>
+                <span id="step2DurationBadge" class="text-[14px] font-bold text-slate-800">Business / UMKM • 20 Detik</span>
+              </div>
+              <div class="text-right">
+                <span id="step2TotalText" class="text-[18px] font-extrabold text-[#0000fb] block leading-tight">Rp 50.000</span>
+                <span id="step2DpText" class="text-[12px] font-semibold text-slate-600">DP 30%: Rp 15.000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+            <button type="button" onclick="goToStep(1)" class="h-[52px] px-5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-2xl flex items-center justify-center gap-1.5 transition-all text-[15px] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" /></svg>
+              <span>Kembali</span>
+            </button>
+            <button type="button" onclick="goToStep(3)" class="h-[52px] flex-1 bg-[#0000fb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm text-[16px]">
+              <span>Lanjut: Gaya &amp; Rasio</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= CARD 3: GAYA VISUAL & RASIO ================= -->
+      <div id="card-3" class="stack-card state-locked">
+        
+        <!-- Collapsed Header -->
+        <div id="collapsed-3" onclick="goToStep(3)" class="pt-3 pb-5 px-4 flex items-center justify-between cursor-pointer bg-white hover:bg-slate-50/80 transition-colors hidden">
+          <div class="flex items-center gap-2.5 min-w-0 pr-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+            <span class="text-[13px] font-bold text-slate-800 shrink-0">3. Format:</span>
+            <span id="summary-3" class="text-[13px] font-semibold text-slate-600 truncate">3D Pixar • 9:16</span>
+          </div>
+          <span class="text-[12px] font-bold text-[#0000fb] shrink-0 hover:underline">Ubah</span>
+        </div>
+
+        <!-- Full Expanded Content -->
+        <div id="content-3" class="p-4 sm:p-5 space-y-5">
+          <h2 class="text-[16px] font-bold text-slate-900 pb-1">3. Gaya Visual &amp; Rasio Layar</h2>
+
+          <div>
+            <label class="block text-[15px] font-bold text-slate-900 mb-2.5">Pilih Gaya Visual:</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="visualStyleGrid">
+              <div onclick="selectVisualStyle(this, '3D Animasi / Pixar')" class="seg-item active rounded-xl border border-slate-200 bg-white p-3 text-[14px] font-semibold text-center cursor-pointer transition-all">
+                🎨 3D / Pixar
+              </div>
+              <div onclick="selectVisualStyle(this, 'Realistis / Sinematik')" class="seg-item rounded-xl border border-slate-200 bg-white p-3 text-[14px] font-semibold text-center cursor-pointer transition-all">
+                🎬 Sinematik
+              </div>
+              <div onclick="selectVisualStyle(this, 'Clay / Stop-Motion')" class="seg-item rounded-xl border border-slate-200 bg-white p-3 text-[14px] font-semibold text-center cursor-pointer transition-all">
+                🧱 Claymotion
+              </div>
+              <div onclick="selectVisualStyle(this, 'Anime / Ilustrasi 2D')" class="seg-item rounded-xl border border-slate-200 bg-white p-3 text-[14px] font-semibold text-center cursor-pointer transition-all">
+                ✨ Anime / 2D
+              </div>
+              <div onclick="selectVisualStyle(this, 'Iklan Produk')" class="seg-item rounded-xl border border-slate-200 bg-white p-3 text-[14px] font-semibold text-center cursor-pointer transition-all">
+                🛍️ Iklan Produk
+              </div>
+              <div onclick="selectVisualStyle(this, 'Custom / Sesuai Ide')" class="seg-item rounded-xl border border-slate-200 bg-white p-3 text-[14px] font-semibold text-center cursor-pointer transition-all">
+                💡 Custom Ide
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-[15px] font-bold text-slate-900 mb-2.5">Ukuran Rasio Layar:</label>
+            <div class="grid grid-cols-3 gap-2.5" id="aspectRatioGrid">
+              <div onclick="selectAspectRatio(this, '9:16 (TikTok / Reels / Shorts)')" class="seg-item active rounded-xl border border-slate-200 bg-white p-3 text-center cursor-pointer transition-all flex flex-col items-center">
+                <div class="ratio-box-icon w-4 h-6 border-2 border-slate-400 rounded-xs mb-1.5"></div>
+                <span class="text-[15px] font-bold">9:16</span>
+                <span class="text-[12px] font-medium text-slate-500 mt-0.5">TikTok/Reels</span>
+              </div>
+              <div onclick="selectAspectRatio(this, '16:9 (YouTube / Landscape)')" class="seg-item rounded-xl border border-slate-200 bg-white p-3 text-center cursor-pointer transition-all flex flex-col items-center">
+                <div class="ratio-box-icon w-6 h-4 border-2 border-slate-400 rounded-xs mb-1.5 mt-1"></div>
+                <span class="text-[15px] font-bold">16:9</span>
+                <span class="text-[12px] font-medium text-slate-500 mt-0.5">YouTube</span>
+              </div>
+              <div onclick="selectAspectRatio(this, '1:1 (Square / Feed IG)')" class="seg-item rounded-xl border border-slate-200 bg-white p-3 text-center cursor-pointer transition-all flex flex-col items-center">
+                <div class="ratio-box-icon w-5 h-5 border-2 border-slate-400 rounded-xs mb-1.5 mt-0.5"></div>
+                <span class="text-[15px] font-bold">1:1</span>
+                <span class="text-[12px] font-medium text-slate-500 mt-0.5">Feed IG</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+            <button type="button" onclick="goToStep(2)" class="h-[52px] px-5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-2xl flex items-center justify-center gap-1.5 transition-all text-[15px] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" /></svg>
+              <span>Kembali</span>
+            </button>
+            <button type="button" onclick="goToStep(4)" class="h-[52px] flex-1 bg-[#0000fb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm text-[16px]">
+              <span>Lanjut: Pilihan Audio</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= CARD 4: AUDIO & VOICE OVER ================= -->
+      <div id="card-4" class="stack-card state-locked">
+        
+        <!-- Collapsed Header -->
+        <div id="collapsed-4" onclick="goToStep(4)" class="pt-3 pb-5 px-4 flex items-center justify-between cursor-pointer bg-white hover:bg-slate-50/80 transition-colors hidden">
+          <div class="flex items-center gap-2.5 min-w-0 pr-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+            <span class="text-[13px] font-bold text-slate-800 shrink-0">4. Audio:</span>
+            <span id="summary-4" class="text-[13px] font-semibold text-slate-600 truncate">Musik + SFX</span>
+          </div>
+          <span class="text-[12px] font-bold text-[#0000fb] shrink-0 hover:underline">Ubah</span>
+        </div>
+
+        <!-- Full Expanded Content -->
+        <div id="content-4" class="p-4 sm:p-5 space-y-4">
+          <h2 class="text-[16px] font-bold text-slate-900 pb-1">4. Pilihan Audio &amp; Voice Over</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="audioCardGrid">
+            <!-- Pilihan 1: Musik + SFX -->
+            <div id="audioCard-music" onclick="chooseAudio('music')" 
+              class="audio-card active rounded-2xl border-2 border-slate-200 bg-white p-4 text-center cursor-pointer transition-all hover:border-slate-300">
+              <div class="text-[22px] mb-1">🎵</div>
+              <div class="text-[15px] font-bold leading-tight text-slate-900">Musik + SFX</div>
+              <div class="text-[12px] font-medium text-slate-500 mt-1">Bebas Hak Cipta</div>
+            </div>
+
+            <!-- Pilihan 2: Voice Over (VO) -->
+            <div id="audioCard-vo" onclick="chooseAudio('vo')" 
+              class="audio-card rounded-2xl border-2 border-slate-200 bg-white p-4 text-center cursor-pointer transition-all hover:border-slate-300">
+              <div class="text-[22px] mb-1">🎙️</div>
+              <div class="text-[15px] font-bold leading-tight text-slate-900">Voice Over (VO)</div>
+              <div class="text-[12px] font-medium text-slate-500 mt-1">Narator AI Bicara</div>
+            </div>
+
+            <!-- Pilihan 3: Tanpa Suara -->
+            <div id="audioCard-none" onclick="chooseAudio('none')" 
+              class="audio-card rounded-2xl border-2 border-slate-200 bg-white p-4 text-center cursor-pointer transition-all hover:border-slate-300">
+              <div class="text-[22px] mb-1">🔇</div>
+              <div class="text-[15px] font-bold leading-tight text-slate-900">Tanpa Suara</div>
+              <div class="text-[12px] font-medium text-slate-500 mt-1">Visual Video Saja</div>
+            </div>
+          </div>
+
+          <!-- KOTAK NASKAH NARASI VOICE OVER -->
+          <div id="voContainer" style="display: none;" class="rounded-2xl border-2 border-[#0000fb] bg-blue-50/70 p-4 space-y-2.5 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[14px] font-bold text-[#0000fb] flex items-center gap-1.5">
+                <span>🎙️</span> Naskah Voice Over (VO):
+              </span>
+              <span id="voStats" class="text-[12px] font-bold text-[#0000fb] bg-white px-2.5 py-0.5 rounded-full border border-blue-200 shadow-2xs">
+                0 kata (~0 dtk)
+              </span>
+            </div>
+            <p class="text-[12px] text-blue-700/80 font-normal">
+              Tulis kalimat yang akan dibacakan oleh narator AI sesuai durasi video.
+            </p>
+
+            <textarea id="voScript" rows="3" oninput="calculateVoStats()"
+              placeholder="Tuliskan naskah narasi di sini..." 
+              class="w-full rounded-xl border border-blue-300 bg-white p-3 text-[15px] sm:text-[16px] text-slate-900 transition-all resize-none font-normal"></textarea>
+
+            <div class="pt-1 flex flex-wrap items-center gap-3.5 text-[14px] text-slate-800">
+              <span class="text-[13px] font-bold text-slate-900">Karakter Suara:</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-800">
+                <input type="radio" name="voGender" value="Pria Enerjik" checked class="accent-[#0000fb] w-4 h-4"> Pria Enerjik
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-800">
+                <input type="radio" name="voGender" value="Wanita Elegan" class="accent-[#0000fb] w-4 h-4"> Wanita Elegan
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-800">
+                <input type="radio" name="voGender" value="Kasual" class="accent-[#0000fb] w-4 h-4"> Kasual
+              </label>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+            <button type="button" onclick="goToStep(3)" class="h-[52px] px-5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-2xl flex items-center justify-center gap-1.5 transition-all text-[15px] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" /></svg>
+              <span>Kembali</span>
+            </button>
+            <button type="button" onclick="goToStep(5)" class="h-[52px] flex-1 bg-[#0000fb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm text-[16px]">
+              <span>Lanjut: Konsep Cerita</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= CARD 5: KONSEP CERITA & BAHAN ================= -->
+      <div id="card-5" class="stack-card state-locked">
+        
+        <!-- Collapsed Header -->
+        <div id="collapsed-5" onclick="goToStep(5)" class="pt-3 pb-5 px-4 flex items-center justify-between cursor-pointer bg-white hover:bg-slate-50/80 transition-colors hidden">
+          <div class="flex items-center gap-2.5 min-w-0 pr-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+            <span class="text-[13px] font-bold text-slate-800 shrink-0">5. Konsep:</span>
+            <span id="summary-5" class="text-[13px] font-semibold text-slate-600 truncate">-</span>
+          </div>
+          <span class="text-[12px] font-bold text-[#0000fb] shrink-0 hover:underline">Ubah</span>
+        </div>
+
+        <!-- Full Expanded Content -->
+        <div id="content-5" class="p-4 sm:p-5 space-y-4">
+          <div>
+            <label for="storyBrief" class="block text-[16px] font-bold text-slate-900 mb-1">
+              5. Konsep Cerita &amp; Alur Video <span class="text-rose-500">*</span>
+            </label>
+            <p class="text-[12.5px] text-slate-500 mb-2 font-normal leading-relaxed">
+              Contoh: Video promosi kopi susu dengan adegan biji kopi dipanggang, dituang susu segar, lalu muncul logo brand.
+            </p>
+            <textarea id="storyBrief" rows="3" required oninput="hideFieldError('storyBriefError')"
+              placeholder="Tuliskan ide atau alur cerita video Anda di sini..." 
+              class="w-full rounded-xl border border-slate-300 bg-white p-3 text-[15px] sm:text-[16px] text-slate-900 transition-all resize-none font-normal"></textarea>
+            <p id="storyBriefError" class="text-rose-600 text-[13px] font-semibold mt-1.5 hidden flex items-center gap-1">
+              ⚠️ Mohon tuliskan sedikit konsep atau alur video yang diinginkan.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            <div>
+              <label for="refLink" class="block text-[14px] font-semibold text-slate-700 mb-1">
+                Link Referensi <span class="text-slate-400 font-normal">(opsional)</span>
+              </label>
+              <input type="url" id="refLink" placeholder="https://..." 
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 transition-all">
+            </div>
+
+            <div>
+              <label for="assetLink" class="block text-[14px] font-semibold text-slate-700 mb-1">
+                Link Bahan / Foto <span class="text-slate-400 font-normal">(opsional)</span>
+              </label>
+              <input type="text" id="assetLink" placeholder="https://drive.google.com/..." 
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900 transition-all">
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center gap-3 pt-3 border-t border-slate-100">
+            <button type="button" onclick="goToStep(4)" class="h-[52px] px-5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-2xl flex items-center justify-center gap-1.5 transition-all text-[15px] shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" /></svg>
+              <span>Kembali</span>
+            </button>
+            <button type="button" id="btnStep5Next" onclick="goToStep(6)" class="h-[52px] flex-1 bg-[#0000fb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm text-[16px] cursor-pointer select-none">
+              <span style="pointer-events: none;">Lanjut: Rincian Tagihan</span>
+              <svg style="pointer-events: none;" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" /></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= CARD 6: RINCIAN PEMBAYARAN & QRIS ================= -->
+      <div id="card-6" class="stack-card state-locked">
+        
+        <!-- Collapsed Header -->
+        <div id="collapsed-6" onclick="goToStep(6)" class="pt-3 pb-5 px-4 flex items-center justify-between cursor-pointer bg-white hover:bg-slate-50/80 transition-colors hidden">
+          <div class="flex items-center gap-2.5 min-w-0 pr-2">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+            <span class="text-[13px] font-bold text-slate-800 shrink-0">6. Pembayaran:</span>
+            <span id="summary-6" class="text-[13px] font-semibold text-slate-600 truncate">DP 30% QRIS</span>
+          </div>
+          <span class="text-[12px] font-bold text-[#0000fb] shrink-0 hover:underline">Lihat</span>
+        </div>
+
+        <!-- Full Expanded Content -->
+        <div id="content-6" class="p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between pb-1">
+            <h2 class="text-[16px] font-bold text-slate-900">6. Rincian Pembayaran &amp; QRIS</h2>
+            <span class="text-[12px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">DP 30%</span>
+          </div>
+
+          <!-- Rangkuman Pesanan -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-[14px]">
+              <span class="text-slate-600 font-medium">Pemesan:</span>
+              <strong id="finalSummaryClient" class="text-slate-900 font-bold">-</strong>
+            </div>
+            <div class="flex items-center justify-between text-[14px]">
+              <span class="text-slate-600 font-medium">Paket &amp; Durasi:</span>
+              <strong id="finalSummaryTier" class="text-slate-900 font-bold">-</strong>
+            </div>
+            <div class="flex items-center justify-between text-[14px]">
+              <span class="text-slate-600 font-medium">Gaya &amp; Rasio:</span>
+              <strong id="finalSummaryVisual" class="text-slate-900 font-bold">-</strong>
+            </div>
+            <div class="flex items-center justify-between text-[14px]">
+              <span class="text-slate-600 font-medium">Audio:</span>
+              <strong id="finalSummaryAudio" class="text-slate-900 font-bold">-</strong>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between text-[15px] text-slate-700">
+              <span class="font-medium">Total Biaya Video:</span>
+              <span class="text-slate-900 font-extrabold text-[17px]" id="receiptTotal">Rp 50.000</span>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+              <div>
+                <span class="text-[15px] font-bold text-slate-900 block">Uang Muka (DP 30%)</span>
+                <span class="text-[13px] text-slate-500 font-medium">Sisa 70% setelah video selesai</span>
+              </div>
+              <div id="receiptDP" class="text-[28px] font-extrabold text-[#0000fb] tracking-tight">
+                Rp 15.000
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 space-y-2.5">
+            <button type="button" onclick="openPaymentModal()" 
+              class="w-full h-[54px] bg-[#0000fb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm text-[16px] sm:text-[17px]">
+              <span>Bayar DP 30% via QRIS</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+
+            <button type="button" onclick="goToStep(5)" 
+              class="w-full h-[46px] bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-2xl transition-all text-[14px]">
+              ← Kembali &amp; Ubah Konsep Cerita
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL POPUP QRIS -->
+  <div id="qrisModal" style="display: none;" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl border border-black/10 shadow-xl overflow-hidden max-h-[92vh] flex flex-col my-auto">
+      
+      <!-- Modal Header -->
+      <div class="bg-[#0000fb] px-5 py-4 flex items-center justify-between text-white shrink-0">
+        <div>
+          <h3 class="text-[17px] font-bold">Pembayaran DP 30% (QRIS)</h3>
+          <p class="text-[13px] text-white/90">Scan QRIS BCA, GoPay, OVO, ShopeePay, dll</p>
+        </div>
+        <button type="button" onclick="closeQrisModal()" class="text-white/80 hover:text-white p-1 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 text-center space-y-4 overflow-y-auto">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <span class="text-[13px] font-medium text-slate-600 block">Nominal DP 30% yang harus dibayar:</span>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <span id="modalDpAmount" class="text-[28px] font-extrabold text-[#0000fb]">Rp 15.000</span>
+            <button type="button" onclick="copyDpAmount()" class="text-[13px] font-bold text-[#0000fb] bg-white border border-blue-200 px-3 py-1 rounded-lg hover:bg-blue-50 transition-colors shadow-2xs">
+              <span id="copyText">Salin</span>
+            </button>
+          </div>
+          <span id="modalTotalInfo" class="text-[13px] font-medium text-slate-600 block mt-1">Dari total tagihan Rp 50.000 (Sisa: Rp 35.000)</span>
+        </div>
+
+        <div class="border border-slate-200 rounded-2xl p-3 bg-white inline-block mx-auto shadow-xs">
+          <a href="https://ibb.co.com/V0KH8n9P" target="_blank" rel="noopener noreferrer" class="block">
+            <img id="qrisImage" src="https://i.ibb.co.com/WNTD185Y/Whats-App-Image-2026-10-26-at-12-38-55-PM-1.jpg" 
+              alt="QRIS Digitalin" class="w-52 h-auto max-h-64 object-contain mx-auto rounded-lg" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=QRIS-DIGITALIN'">
+          </a>
+          <div class="text-[12px] text-slate-600 font-semibold mt-1.5">NMID: ID1020038918201 (Digitalin)</div>
+        </div>
+
+        <div class="text-left bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 text-[13px] text-slate-800 space-y-1.5 leading-snug">
+          <div class="font-bold text-slate-900 text-[14px]">Langkah Selanjutnya:</div>
+          <div>1. Scan &amp; bayar nominal <strong>DP 30%</strong> di atas.</div>
+          <div>2. Simpan screenshot bukti transfer QRIS Anda.</div>
+          <div>3. Klik tombol di bawah untuk kirim rincian pesanan ke WhatsApp.</div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button type="button" onclick="sendToWhatsApp()" 
+            class="w-full h-[50px] bg-[#0000fb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm text-[16px]">
+            <span>Sudah Bayar — Kirim ke WhatsApp</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+          <button type="button" onclick="closeQrisModal()" class="w-full text-[14px] text-slate-600 hover:text-slate-900 py-1.5 font-semibold">
+            Kembali / Ubah Pesanan
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const WA_NUMBER = "6282390822245";
+
+    let currentStep = 1;
+    const TOTAL_STEPS = 6;
+
+    let currentBaseRate = 25000;
+    let currentTierName = "Business / UMKM";
+    let currentMultiplier = 2; // Default 20 detik
+    let rawDpCost = 15000; // 30% DP of 50rb
+    let selectedAudioOption = "Musik + Efek Suara";
+    let selectedVisualStyle = "3D Animasi / Pixar";
+    let selectedAspectRatio = "9:16 (TikTok / Reels / Shorts)";
+
+    function formatIDR(num) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0
+      }).format(num);
+    }
+
+    function formatShortIDR(num) {
+      return (num / 1000) + 'rb';
+    }
+
+    function showFieldError(errorId, inputId) {
+      const errEl = document.getElementById(errorId);
+      if (errEl) errEl.classList.remove('hidden');
+      if (inputId) {
+        const inputEl = document.getElementById(inputId);
+        if (inputEl) inputEl.focus();
+      }
+    }
+
+    function hideFieldError(errorId) {
+      const errEl = document.getElementById(errorId);
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function validateStepTransition(fromStep, targetStep) {
+      if (targetStep <= fromStep) return true;
+
+      if (fromStep === 1 || targetStep > 1) {
+        const clientName = (document.getElementById('clientName') || {}).value || "";
+        if (!clientName.trim()) {
+          if (currentStep !== 1) goToStep(1);
+          showFieldError('clientNameError', 'clientName');
+          return false;
+        }
+        hideFieldError('clientNameError');
+      }
+
+      if (targetStep === 6) {
+        const storyBrief = (document.getElementById('storyBrief') || {}).value || "";
+        if (!storyBrief.trim()) {
+          if (currentStep !== 5) goToStep(5);
+          showFieldError('storyBriefError', 'storyBrief');
+          return false;
+        }
+        hideFieldError('storyBriefError');
+      }
+
+      return true;
+    }
+
+    // ========================================================
+    // PHYSICAL STACKING CARDS ENGINE (OVERLAPPING ANIMATION)
+    // ========================================================
+    function goToStep(targetStep) {
+      if (targetStep < 1 || targetStep > TOTAL_STEPS) return;
+      if (!validateStepTransition(currentStep, targetStep)) return;
+
+      currentStep = targetStep;
+
+      try {
+        updateSummaries();
+      } catch (err) {
+        console.warn("updateSummaries error:", err);
+      }
+
+      for (let i = 1; i <= TOTAL_STEPS; i++) {
+        const cardEl = document.getElementById('card-' + i);
+        const collapsedHeader = document.getElementById('collapsed-' + i);
+        const expandedContent = document.getElementById('content-' + i);
+
+        if (!cardEl) continue;
+
+        if (i < currentStep) {
+          cardEl.className = "stack-card state-stacked";
+          cardEl.style.display = "block";
+          if (collapsedHeader) {
+            collapsedHeader.classList.remove('hidden');
+            collapsedHeader.style.display = 'flex';
+          }
+          if (expandedContent) {
+            expandedContent.classList.add('hidden');
+            expandedContent.style.display = 'none';
+          }
+
+          cardEl.style.transform = "";
+          cardEl.style.filter = "";
+          cardEl.style.zIndex = String(5 + i);
+
+        } else if (i === currentStep) {
+          cardEl.className = "stack-card state-active";
+          cardEl.style.display = "block";
+          if (collapsedHeader) {
+            collapsedHeader.classList.add('hidden');
+            collapsedHeader.style.display = 'none';
+          }
+          if (expandedContent) {
+            expandedContent.classList.remove('hidden');
+            expandedContent.style.display = 'block';
+          }
+
+          cardEl.style.transform = "";
+          cardEl.style.filter = "";
+          cardEl.style.zIndex = "30";
+
+          try {
+            cardEl.style.animation = 'none';
+            cardEl.offsetHeight;
+            cardEl.style.animation = '';
+          } catch (e) {}
+
+        } else {
+          cardEl.className = "stack-card state-locked";
+          cardEl.style.display = "none";
+          if (collapsedHeader) {
+            collapsedHeader.classList.add('hidden');
+            collapsedHeader.style.display = 'none';
+          }
+          if (expandedContent) {
+            expandedContent.classList.add('hidden');
+            expandedContent.style.display = 'none';
+          }
+          cardEl.style.transform = "";
+          cardEl.style.zIndex = "0";
+        }
+      }
+
+      for (let i = 1; i <= TOTAL_STEPS; i++) {
+        const progEl = document.getElementById('prog-' + i);
+        if (progEl) {
+          if (i === currentStep) {
+            progEl.className = "w-4 h-1.5 rounded-full bg-slate-700 transition-all duration-300";
+          } else if (i < currentStep) {
+            progEl.className = "w-1.5 h-1.5 rounded-full bg-slate-400 transition-all duration-300";
+          } else {
+            progEl.className = "w-1.5 h-1.5 rounded-full bg-slate-300 transition-all duration-300";
+          }
+        }
+      }
+
+      try {
+        updatePricing();
+      } catch (err) {
+        console.warn("updatePricing error:", err);
+      }
+
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {}
+    }
+
+    function updateSummaries() {
+      const clientName = (document.getElementById('clientName') || {}).value || "-";
+      const s1 = document.getElementById('summary-1');
+      if (s1) s1.innerText = clientName.trim() || "-";
+
+      const s2 = document.getElementById('summary-2');
+      if (s2) s2.innerText = currentTierName + " • " + (currentMultiplier * 10) + " dtk";
+
+      const s3 = document.getElementById('summary-3');
+      if (s3) s3.innerText = selectedVisualStyle.split('/')[0] + " • " + selectedAspectRatio.split(' ')[0];
+
+      const s4 = document.getElementById('summary-4');
+      if (s4) s4.innerText = selectedAudioOption.split('(')[0].trim();
+
+      const storyBrief = (document.getElementById('storyBrief') || {}).value || "-";
+      const s5 = document.getElementById('summary-5');
+      if (s5) s5.innerText = storyBrief.trim() ? storyBrief.trim().substring(0, 32) + (storyBrief.trim().length > 32 ? '...' : '') : "-";
+    }
+
+    function validateAndGoToStep(targetStep) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      goToStep(targetStep);
+    }
+
+    function selectTier(rate, name, el) {
+      currentBaseRate = rate;
+      currentTierName = name;
+
+      document.querySelectorAll('.tier-card').forEach(card => card.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+
+      updatePricing();
+    }
+
+    function selectDuration(mult) {
+      currentMultiplier = mult;
+      updatePricing();
+    }
+
+    function stepMultiplier(delta) {
+      let newMult = currentMultiplier + delta;
+      if (newMult < 1) newMult = 1;
+      if (newMult > 30) newMult = 30;
+      currentMultiplier = newMult;
+      updatePricing();
+    }
+
+    function selectVisualStyle(el, val) {
+      selectedVisualStyle = val;
+      document.querySelectorAll('#visualStyleGrid .seg-item').forEach(item => item.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    function selectAspectRatio(el, val) {
+      selectedAspectRatio = val;
+      document.querySelectorAll('#aspectRatioGrid .seg-item').forEach(item => item.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    function chooseAudio(type) {
+      const cardMusic = document.getElementById('audioCard-music');
+      const cardVo = document.getElementById('audioCard-vo');
+      const cardNone = document.getElementById('audioCard-none');
+      const voBox = document.getElementById('voContainer');
+
+      [cardMusic, cardVo, cardNone].forEach(c => {
+        if (c) c.classList.remove('active');
+      });
+
+      if (type === 'vo') {
+        selectedAudioOption = "Suara Narasi (Voice Over) + Musik";
+        if (cardVo) cardVo.classList.add('active');
+        if (voBox) {
+          voBox.style.display = 'block';
+          setTimeout(() => {
+            const voInput = document.getElementById('voScript');
+            if (voInput) voInput.focus();
+          }, 80);
+        }
+      } else if (type === 'music') {
+        selectedAudioOption = "Musik + Efek Suara";
+        if (cardMusic) cardMusic.classList.add('active');
+        if (voBox) voBox.style.display = 'none';
+      } else {
+        selectedAudioOption = "Tanpa Suara (Visual Saja)";
+        if (cardNone) cardNone.classList.add('active');
+        if (voBox) voBox.style.display = 'none';
+      }
+    }
+
+    function calculateVoStats() {
+      const script = document.getElementById('voScript').value.trim();
+      const words = script ? script.split(/\s+/).length : 0;
+      const estSec = Math.ceil(words / 2.1);
+      document.getElementById('voStats').innerText = words + " kata (~" + estSec + " dtk)";
+    }
+
+    function updatePricing() {
+      const rateInfo = document.getElementById('rateInfo');
+      if (rateInfo) rateInfo.innerText = formatIDR(currentBaseRate) + " / 10 dtk";
+
+      const durButtons = document.querySelectorAll('#durationGrid .dur-btn');
+      durButtons.forEach(btn => {
+        const mult = parseInt(btn.getAttribute('data-mult'), 10);
+        const priceLabel = btn.querySelector('.dur-price');
+        if (priceLabel) priceLabel.innerText = formatShortIDR(currentBaseRate * mult);
+
+        if (mult === currentMultiplier) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      const totalSeconds = currentMultiplier * 10;
+      const totalCost = currentBaseRate * currentMultiplier;
+      const dpCost = Math.round(totalCost * 0.3);
+      const remainingCost = totalCost - dpCost;
+      rawDpCost = dpCost;
+
+      const step2Badge = document.getElementById('step2DurationBadge');
+      if (step2Badge) step2Badge.innerText = currentTierName + " • " + totalSeconds + " Detik";
+
+      const step2Total = document.getElementById('step2TotalText');
+      if (step2Total) step2Total.innerText = formatIDR(totalCost);
+
+      const step2Dp = document.getElementById('step2DpText');
+      if (step2Dp) step2Dp.innerText = "DP 30%: " + formatIDR(dpCost);
+
+      const customDisplay = document.getElementById('customDurationDisplay');
+      if (customDisplay) customDisplay.innerText = totalSeconds + " dtk";
+
+      const receiptTotal = document.getElementById('receiptTotal');
+      if (receiptTotal) receiptTotal.innerText = formatIDR(totalCost);
+
+      const receiptDP = document.getElementById('receiptDP');
+      if (receiptDP) receiptDP.innerText = formatIDR(dpCost);
+
+      const modalDp = document.getElementById('modalDpAmount');
+      if (modalDp) modalDp.innerText = formatIDR(dpCost);
+
+      const modalInfo = document.getElementById('modalTotalInfo');
+      if (modalInfo) modalInfo.innerText = "Dari total tagihan " + formatIDR(totalCost) + " (Sisa: " + formatIDR(remainingCost) + ")";
+
+      const clientName = (document.getElementById('clientName') || {}).value || "-";
+      const finalSummaryClient = document.getElementById('finalSummaryClient');
+      if (finalSummaryClient) finalSummaryClient.innerText = clientName.trim() || "-";
+
+      const finalSummaryTier = document.getElementById('finalSummaryTier');
+      if (finalSummaryTier) finalSummaryTier.innerText = currentTierName + " • " + totalSeconds + " Detik";
+
+      const finalSummaryVisual = document.getElementById('finalSummaryVisual');
+      if (finalSummaryVisual) finalSummaryVisual.innerText = selectedVisualStyle.split('/')[0] + " • " + selectedAspectRatio.split(' ')[0];
+
+      const finalSummaryAudio = document.getElementById('finalSummaryAudio');
+      if (finalSummaryAudio) finalSummaryAudio.innerText = selectedAudioOption;
+
+      return {
+        tierName: currentTierName,
+        totalSeconds: totalSeconds,
+        totalCostFormatted: formatIDR(totalCost),
+        dpCostFormatted: formatIDR(dpCost),
+        remainingCostFormatted: formatIDR(remainingCost)
+      };
+    }
+
+    function openPaymentModal() {
+      updatePricing();
+      const modal = document.getElementById('qrisModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+    }
+
+    function closeQrisModal() {
+      const modal = document.getElementById('qrisModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
+    }
+
+    function copyDpAmount() {
+      const textToCopy = rawDpCost.toString();
+      function showSuccess() {
+        const copyText = document.getElementById('copyText');
+        if (copyText) {
+          copyText.innerText = "Tersalin!";
+          setTimeout(() => { copyText.innerText = "Salin"; }, 2000);
+        }
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy).then(showSuccess).catch(fallback);
+      } else {
+        fallback();
+      }
+
+      function fallback() {
+        const temp = document.createElement('input');
+        temp.value = textToCopy;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showSuccess();
+        } catch (e) {
+          alert('Nominal DP: Rp ' + rawDpCost.toLocaleString('id-ID'));
+        }
+        document.body.removeChild(temp);
+      }
+    }
+
+    function saveOrderToBackend(orderPayload) {
+      try {
+        fetch('/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload),
+          keepalive: true
+        }).catch(err => console.warn("Order API notice:", err));
+      } catch (err) {
+        console.warn("Order API notice:", err);
+      }
+    }
+
+    function sendToWhatsApp() {
+      const clientName = document.getElementById('clientName').value.trim();
+      const storyBrief = document.getElementById('storyBrief').value.trim();
+
+      if (!clientName) {
+        closeQrisModal();
+        goToStep(1);
+        showFieldError('clientNameError', 'clientName');
+        return;
+      }
+      if (!storyBrief) {
+        closeQrisModal();
+        goToStep(5);
+        showFieldError('storyBriefError', 'storyBrief');
+        return;
+      }
+
+      const visualStyle = selectedVisualStyle;
+      const aspectRatio = selectedAspectRatio;
+      const audioOption = selectedAudioOption;
+      const voScript = document.getElementById('voScript').value.trim();
+      const refLink = document.getElementById('refLink').value.trim() || "-";
+      const assetLink = document.getElementById('assetLink').value.trim() || "-";
+
+      let voGender = "";
+      const voGenderInput = document.querySelector('input[name="voGender"]:checked');
+      if (voGenderInput) voGender = voGenderInput.value;
+
+      const pricing = updatePricing();
+
+      const now = new Date();
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const dateFormatted = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' • ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' WIB';
+      const randomId = Math.floor(1000 + Math.random() * 9000);
+      const orderId = 'DIGI-VID-' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + randomId;
+
+      let voSection = "";
+      if (audioOption.indexOf('Voice Over') !== -1 && voScript) {
+        voSection = [
+          "━━━━━━━━━━━━━━━━━━━━",
+          "🎙️ *NASKAH VOICE OVER (VO):*",
+          "\"" + voScript + "\"",
+          "*(Karakter Suara: " + voGender + ")*",
+          ""
+        ].join("\n");
+      }
+
+      const waLines = [
+        "━━━━━━━━━━━━━━━━━━━━",
+        "🎬 *FORM ORDER VIDEO — DIGITALIN*",
+        "*Digitalin Creative Service*",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "",
+        "*STATUS:* 🟢 *DP 30% (Sudah Dibayar via QRIS)*",
+        "*ID ORDER:* #" + orderId,
+        "*WAKTU:* " + dateFormatted,
+        "",
+        "👤 *DATA PEMESAN:*",
+        "• Nama / Brand : *" + clientName + "*",
+        "",
+        "📊 *SPESIFIKASI VIDEO:*",
+        "• Paket Layanan : *" + pricing.tierName + "*",
+        "• Total Durasi  : *" + pricing.totalSeconds + " Detik*",
+        "• Rasio Ukuran  : " + aspectRatio,
+        "• Gaya Visual   : " + visualStyle,
+        "• Audio & Suara : " + audioOption
+      ];
+
+      if (voSection) {
+        waLines.push(voSection);
+      }
+
+      waLines.push(
+        "📝 *KONSEP / ALUR CERITA:*",
+        "\"" + storyBrief + "\"",
+        "",
+        "📎 *REFERENSI & BAHAN:*",
+        "• Referensi Video : " + refLink,
+        "• Bahan / File    : " + assetLink,
+        "",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "💰 *RINCIAN KEUANGAN:*",
+        "• Total Biaya : *" + pricing.totalCostFormatted + "*",
+        "• *DP 30% (LUNAS via QRIS) : " + pricing.dpCostFormatted + "*",
+        "• Sisa Pelunasan (70%)     : " + pricing.remainingCostFormatted + "*",
+        "*(Sisa dilunasi setelah video selesai & siap review)*",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "",
+        "📌 *Catatan:* Bukti transfer QRIS terlampir di bawah ini. Mohon admin segera proses antrian produksi. Terima kasih!"
+      );
+
+      const waMessage = waLines.join("\n");
+
+      saveOrderToBackend({
+        orderId,
+        clientName,
+        tierName: pricing.tierName,
+        totalSeconds: pricing.totalSeconds,
+        aspectRatio,
+        visualStyle,
+        audioOption,
+        voScript: voScript || "-",
+        voGender: voGender || "-",
+        storyBrief,
+        refLink,
+        assetLink,
+        totalCostFormatted: pricing.totalCostFormatted,
+        dpCostFormatted: pricing.dpCostFormatted,
+        remainingCostFormatted: pricing.remainingCostFormatted
+      });
+
+      const encodedText = encodeURIComponent(waMessage);
+      window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodedText, '_blank', 'noopener,noreferrer');
+    }
+
+    // Initialize Default State
+    updatePricing();
+  </script>
+</body>
+</html>
